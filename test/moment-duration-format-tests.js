@@ -260,6 +260,18 @@ test("Stop Trimming with the * Character", function () {
 	equal(moment.duration(15, "seconds").format("*h:mm:ss"), "0:00:15");
 });
 
+// https://github.com/jsmreese/moment-duration-format/issues/156
+test("Remainders that round to negative zero", function () {
+    // 122 days less an hour, independent of the local daylight saving rules.
+    var duration = moment.duration(122 * 24 - 1, "hours");
+    equal(duration.format("M __ D __", { trim: "all" }), "4 months");
+    equal(duration.format("M __ D __", { trim: false }), "4 months 0 days");
+    equal(duration.format("M __ D __", 1, { trim: false }), "4 months 0.0 days");
+    equal(duration.format("M __ D __", 2, { trim: false }), "4 months -0.04 days");
+    equal(duration.format("M __ D __", { trim: "all", useToLocaleString: false }), "4 months");
+    equal(moment.duration(-2927, "hours").format("M __ D __", { trim: false }), "-4 months 0 days");
+});
+
 // https://github.com/jsmreese/moment-duration-format/issues/59
 test("Rounding errors", function () {
     equal(moment.duration(70300, "milliseconds").format("s", 1), "70.3");
